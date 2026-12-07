@@ -1,0 +1,11 @@
+rh-consequences
+Copyright 2026 Turaq Rayn-McLean
+
+This work builds on and is checked inside the environment of
+leanprover-community/riemann-hypothesis (Apache-2.0), whose proof of the
+Riemann hypothesis is by Levent Alpöge with Claude, condensed by the Lean community.
+
+It copies two lemmas from Tau Ceti (github.com/TauCetiProject/TauCeti),
+Apache-2.0, copyright The Tau Ceti contributors:
+  finsum_subtype_riemannZeta_eq_sum (Window.lean)
+  nonneg_of_norm_mellin_smoothCutoff_le (ZeroFreeRegion.lean)
