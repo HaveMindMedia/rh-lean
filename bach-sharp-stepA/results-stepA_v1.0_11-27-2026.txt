@@ -1,0 +1,62 @@
+Bach sharp constant, step A: results, 11-27-2026
+Builds on senamakel/conjectures-lean (GPL-3.0), conjectures/bach-sharp-grh and lls-grh, clone of
+f34a5482 (2026-11-27 15:32Z) in ../upstream. New files are derived work, GPL-3.0, credit to them.
+Nothing committed, pushed or sent anywhere.
+
+THEOREM (Lean, no sorry, no new axioms beyond native_decide's):
+  BachSharp.StepA.sharp_from_M0_of_GRH (hGRH : DirichletLNonvanishingRightOfHalf) (q) [NeZero q]
+    (hq : M0 <= q) (H : Subgroup (ZMod q)^x) (hH : H != top) :
+    exists a not in H with a.val <= (2/log^2 3) log^2 q
+  M0 = 16699000000000 (about 2^43.925, 1.6699e13).
+Also: bach1657_stepA_of_GRH (constant 1657/1000 on M0 <= q < 5*2^49),
+  sharp_outside_gapA_of_GRH and generators_outside_gapA_of_GRH (q < 2^17 or q >= M0),
+  SharpGapA (the bound on 2^17 <= q < M0), gap_of_gapA (SharpGapA -> upstream SharpGap, under GRH),
+  sharp_of_GRH_of_gapA (GRH + SharpGapA -> SharpSubgroupBound and SharpGeneratorBound).
+  Old gap 2^17..5*2^49 (2^49.32) is now 2^17..2^43.925.
+
+HOW: their soundness math (LLS.budgetU_nonpos, LLS.Side.bet, costU, smallPN) is already generic in
+P0 >= 2. Only the checker (LLSCheck.unifOK, P0 = 53), the lemma smallPN_eq and the predicate GoodC
+fix 53. New: unifOKP/blockOKP/goP/checkChunkP with P0 a parameter (checks 2 <= P0 <= NP),
+GoodU (c, P0, q), bach_of_goodU, blockOKP_sound, checkChunkP_sound. NP = 2000 did not need to change:
+on [M0, 5*2^49) x = floor(1.657 La^2) runs 1536..2096, the exact Cesaro sum covers x < 2000 and the
+log x - 2 fallback is enough above. One cut-off P0 = 127 works for the whole range; per-block
+P0 was not needed (113 vs 127 move the threshold by nothing at block level).
+Threshold: exact-rational scans (w = 10, 12, 14, 24) all end failing at the top of the x = 1535
+level; with w = 24 the last failing block is [16698741861507, 16698742856829). So 1.66987e13 is the
+floor for this method with c = 1657/1000; M0 = 16699000000000 is that, rounded. Chunk A0 walks
+5253 blocks of relative width 2^-10.
+(Floats had said about 2^43.87; the exact interval bounds cost about 0.05 octave.)
+
+TRUST: chunk_ok_A0 (checkChunkP 1657 1000 1024 10 127 M0 (5*2^49) = true) uses native_decide,
+as do upstream's L0, L1 (for q >= 5*2^49) and S0..S3 (q < 2^17). Everything else is kernel-checked.
+Axioms: axioms-stepA_v1.0_11-27-2026.txt (propext, Classical.choice, Quot.sound and the
+native_decide auxiliary axioms chunk_ok_A0, chunk_ok_L0, chunk_ok_L1, plus small_ok_S0..S3 for the
+outside-gap and reduction theorems). In Lean 4.36 these show as <name>._native.native_decide.ax_1_1
+rather than Lean.ofReduceBool.
+Kernel-only decide: one block (blockOKP at 2^48) under `decide +kernel` ran 17 min without finishing
+and was stopped. Native time is about 20 ms per block. So kernel-only is a no-go for 5253 blocks.
+
+TIMES (M4, one build): Mathlib cache get 141 s; upstream lake build BachSharp 1294 s wall /
+2779 s user (includes lls-grh Compute2 and S0..S3). Step A lake build 156 s wall (Sound 96 s,
+Compute 120 s including compiling the module). chunk A0 alone: 103 s wall, 68 s user.
+Interpreted #eval scan of the full chunk: 72 s.
+
+GRH DISCHARGE: Unconditional/BachSharpStepAUnconditional.lean is written the same way upstream does
+it (LFunction_ne_zero_of_half_lt_re from riemann-hypothesis 507a75d91d). NOT RUN: it needs about
+93 GB of cache (82 GB disk free), roughly 900k open files (kern.maxfiles here 368640) and that
+exact Mathlib pin fc4f59e5. The RH build already on this Mac (riemann-hypothesis-build_v1.0_11-27-2026)
+is at Mathlib 31ce06ea, so it cannot link. The theorems therefore take GRH as a hypothesis,
+like upstream's *_of_GRH.
+
+STEP B (what remains, 2^17 <= q < M0): about 1.04e6 moduli fail every budget (assessment counts).
+Needs (1) a kernel-walk block checker (enumerate x-smooth squarefree kernels, pruned) with a
+soundness proof, since looping over every q up to 1.67e13 is out of reach; (2) a generation
+certificate per failing modulus (factorization, prime-power generators with order proofs,
+exponent words), proved sound, since their breadth-first search costs O(q) per modulus.
+A0 could also go a little lower with c closer to 2/log^2 3 (log_three_lt_d9 allows 1.6570708),
+but only about 1e10 lower. Not worth it.
+
+Files (lean-stepA/): lakefile.toml (packagesDir shares upstream's .lake/packages),
+BachSharpStepACheck.lean, BachSharpStepA/{Sound,Compute,Main}.lean, BachSharpStepA.lean,
+Axioms.lean, Unconditional/BachSharpStepAUnconditional.lean, axioms-stepA_v1.0_11-27-2026.txt,
+scan-threshold_v1.0_11-27-2026.lean.txt (untrusted threshold scan).
