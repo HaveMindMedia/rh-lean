@@ -1,10 +1,10 @@
 import SchoenfeldPort.PNTPort.ExplicitPsi1.PsiSchoenfeld
 
 /-!
-# `|ψ(x) - x| ≤ √x log² x/(8π)` for `x ≥ 10^11`, under RH
+# `|ψ(x) - x| ≤ √x log² x/(8π)` for `x ≥ 10^10`, under RH
 
 I-5250, unit U-6658, CLOUD 20261020T1717Z-cloud47. AI wrote this file. Known mathematics:
-Schoenfeld 1976 (6.3) has this bound for `x ≥ 73.2`; here only for `x ≥ 10^11`, from the lab's
+Schoenfeld 1976 (6.3) has this bound for `x ≥ 73.2`; here it holds for `x ≥ 10^10`, from the lab's
 own explicit formula for `ψ₁`, one unsmoothing, `psi_upper_gen` and `psi_lower_gen`, with
 `h = √x log x/π` and `T = 2π √x/log x`. CONDITIONAL ON RH, the Hasanalizade-Shen-Wong `N(T)`
 counts `HSWN70` and `HSWHead14`, and `Ordinates14`. Binary Goldbach is OPEN.
@@ -16,34 +16,26 @@ open Real
 open SchoenfeldPort.Dudek2014.Section22
 open SchoenfeldPort.PNTPort.ExplicitPsi1.FirstDiff (HSWHead14 S1 S2)
 
-/-- The numerical facts on `s = √x`, `L = log x`, `λ = log L` for `x ≥ 10^11`. -/
-lemma large_facts {x : ℝ} (hx : 10 ^ 11 ≤ x) :
-    316227 ≤ √x ∧ 25.3 ≤ log x ∧ log x ^ 2 ≤ √x / 100 ∧ 3.2 ≤ log (log x) ∧
+/-- The numerical facts on `s = √x`, `L = log x`, `λ = log L` for `x ≥ 10^10`. -/
+lemma large_facts {x : ℝ} (hx : 10 ^ 10 ≤ x) :
+    100000 ≤ √x ∧ 23 ≤ log x ∧ log x ^ 2 ≤ √x / 100 ∧ 3.13 ≤ log (log x) ∧
       log (log x) ≤ log x / 7 ∧ log x = 2 * log √x := by
   have hx0 : 0 < x := by linarith
   set s := √x with hs
   have hs0 : 0 < s := Real.sqrt_pos.mpr hx0
   have hsx : s ^ 2 = x := Real.sq_sqrt hx0.le
   have hLs : log x = 2 * log s := by rw [← hsx, Real.log_pow]; push_cast; ring
-  have hs1 : 316227 ≤ s := by nlinarith
-  -- log x ≥ 25.3
-  have hL : 25.3 ≤ log x := by
+  have hs1 : 100000 ≤ s := by nlinarith
+  have hL : 23 ≤ log x := by
     rw [Real.le_log_iff_exp_le hx0]
-    have h1 := Real.exp_one_lt_d9
-    have e : exp 25.3 = exp 1 ^ 25 * exp 0.3 := by
-      rw [← Real.exp_nat_mul, ← Real.exp_add]; norm_num
-    have h2 : exp 0.3 ≤ 1.35 := by
-      have := Real.exp_bound' (x := 0.3) (by norm_num) (by norm_num) (n := 6) (by norm_num)
-      norm_num [Finset.sum_range_succ, Nat.factorial] at this
-      linarith
-    rw [e]
-    have h3 : exp 1 ^ 25 ≤ (2.7182818286 : ℝ) ^ 25 := by gcongr
-    have h4 : (2.7182818286 : ℝ) ^ 25 * 1.35 ≤ 10 ^ 11 := by norm_num
-    nlinarith [Real.exp_pos 0.3, pow_pos (Real.exp_pos 1) 25]
-  -- log s ≤ 7.22 + √s/50
+    rw [show (23 : ℝ) = ((23 : ℕ) : ℝ) * 1 by norm_num, Real.exp_natCast_mul]
+    have he : exp 1 ^ 23 ≤ (2.7182818286 : ℝ) ^ 23 :=
+      pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_d9.le _
+    exact he.trans ((by norm_num : (2.7182818286 : ℝ) ^ 23 ≤ 10 ^ 10).trans hx)
+  -- Bound log (√s) by a tangent line to log.
   have hr0 : 0 < √s := Real.sqrt_pos.mpr hs0
   have hss : √s ^ 2 = s := Real.sq_sqrt hs0.le
-  have hr1 : 562 ≤ √s := by rw [Real.le_sqrt (by norm_num) hs0.le]; linarith
+  have hr1 : 316 ≤ √s := by rw [Real.le_sqrt (by norm_num) hs0.le]; linarith
   have hlogr : log √s ≤ 3.65 + √s / 100 := by
     have h := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < √s / 100)
     rw [Real.log_div hr0.ne' (by norm_num)] at h
@@ -51,7 +43,7 @@ lemma large_facts {x : ℝ} (hx : 10 ^ 11 ≤ x) :
       rw [Real.log_le_iff_le_exp (by norm_num)]
       have h1 := Real.exp_one_gt_d9
       have e : exp 4.65 = exp 1 ^ 4 * exp 0.65 := by
-        rw [← Real.exp_nat_mul, ← Real.exp_add]; norm_num
+        rw [← Real.exp_natCast_mul, ← Real.exp_add]; norm_num
       have h2 := Real.quadratic_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 0.65)
       rw [e]
       have : (2.7182818283 : ℝ) ^ 4 ≤ exp 1 ^ 4 := by gcongr
@@ -67,43 +59,57 @@ lemma large_facts {x : ℝ} (hx : 10 ^ 11 ≤ x) :
     rw [div_pow, hss] at h2; linarith
   -- λ = log L
   have hLpos : 0 < log x := by linarith
-  have hlam : 3.2 ≤ log (log x) := by
+  have hlam : 3.13 ≤ log (log x) := by
     rw [Real.le_log_iff_exp_le hLpos]
     have h1 := Real.exp_one_lt_d9
-    have e : exp 3.2 = exp 1 ^ 3 * exp 0.2 := by
-      rw [← Real.exp_nat_mul, ← Real.exp_add]; norm_num
-    have h2 : exp 0.2 ≤ 1.2215 := by
-      have := Real.exp_bound' (x := 0.2) (by norm_num) (by norm_num) (n := 6) (by norm_num)
+    have e : exp 3.13 = exp 1 ^ 3 * exp 0.13 := by
+      rw [← Real.exp_natCast_mul, ← Real.exp_add]; norm_num
+    have h2 : exp 0.13 ≤ 1.139 := by
+      have := Real.exp_bound' (x := 0.13) (by norm_num) (by norm_num) (n := 6) (by norm_num)
       norm_num [Finset.sum_range_succ, Nat.factorial] at this
       linarith
     rw [e]
     have h3 : exp 1 ^ 3 ≤ (2.7182818286 : ℝ) ^ 3 := by gcongr
-    nlinarith [Real.exp_pos 0.2, pow_pos (Real.exp_pos 1) 3]
+    calc
+      exp 1 ^ 3 * exp 0.13 ≤ (2.7182818286 : ℝ) ^ 3 * 1.139 := by gcongr
+      _ ≤ 23 := by norm_num
+      _ ≤ log x := hL
   have hlamL : log (log x) ≤ log x / 7 := by
-    have h := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < log x / 25.3)
+    have h := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < log x / 23)
     rw [Real.log_div hLpos.ne' (by norm_num)] at h
-    have h253 : log (25.3 : ℝ) ≤ 3.25 := by
+    have h23 : log (23 : ℝ) ≤ 3.2 := by
       rw [Real.log_le_iff_le_exp (by norm_num)]
-      have h1 := Real.exp_one_gt_d9
-      have e : exp 3.25 = exp 1 ^ 3 * exp 0.25 := by
-        rw [← Real.exp_nat_mul, ← Real.exp_add]; norm_num
-      have h2 := Real.quadratic_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 0.25)
+      have e : exp 3.2 = exp 1 ^ 3 * exp 0.2 := by
+        rw [← Real.exp_natCast_mul, ← Real.exp_add]; norm_num
+      have h2 := Real.quadratic_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 0.2)
       rw [e]
-      have : (2.7182818283 : ℝ) ^ 3 ≤ exp 1 ^ 3 := by gcongr
-      nlinarith
-    have e1 : log x / 25.3 = log x * (10 / 253) := by ring
+      calc
+        (23 : ℝ) ≤ 2.7182818283 ^ 3 * 1.22 := by norm_num
+        _ ≤ exp 1 ^ 3 * exp 0.2 := by
+          gcongr
+          · exact Real.exp_one_gt_d9.le
+          · norm_num at h2 ⊢; exact h2
+    have e1 : log x / 23 = log x * (1 / 23) := by ring
     have e2 : log x / 7 = log x * (1 / 7) := by ring
     rw [e1] at h
     rw [e2]
     nlinarith
   exact ⟨hs1, hL, hL2, hlam, hlamL, hLs⟩
 
+private lemma log_le_sqrt_div {s L : ℝ} (hs : 100000 ≤ s) (hL2 : L ^ 2 ≤ s / 100) :
+    L ≤ s / 2530 := by
+  by_contra! h
+  have hs0 : 0 ≤ s := by linarith
+  have hsquare : (s / 2530) ^ 2 ≤ L ^ 2 := by gcongr
+  have hlinear := mul_le_mul_of_nonneg_right hs hs0
+  nlinarith
+
 set_option maxHeartbeats 4000000 in
 /-- The core inequality, in plain real variables: `s = √x`, `L = log x`, `l = log L`, `c = log 2π`,
 `p = π`, `K = s + L/(2π)`, `M = log T = c + L/2 - l`, and `E` the extra `2c` of the lower bound. -/
-lemma core {s L l c p E : ℝ} (hs : 316227 ≤ s) (hL : 25.3 ≤ L) (hL2 : L ^ 2 ≤ s / 100)
-    (hl : 3.2 ≤ l) (hlL : l ≤ L / 7) (hc1 : 1.8 ≤ c) (hc2 : c ≤ 2) (hp1 : 3.14 ≤ p) (hp2 : p ≤ 3.15)
-    (hE0 : 0 ≤ E) (hE : E ≤ 4) :
+lemma core {s L l c p E : ℝ} (hs : 100000 ≤ s) (hL : 23 ≤ L) (hL2 : L ^ 2 ≤ s / 100)
+    (hl : 3.13 ≤ l) (hlL : l ≤ L / 7) (hc1 : 1.8 ≤ c) (hc2 : c ≤ 2) (hp1 : 3.14 ≤ p) (hp2 : p ≤ 3.15)
+    (_hE0 : 0 ≤ E) (hE : E ≤ 4) :
     s * L / p / 2 + E + 4.786 / (s * L / p) + 1.2 * s +
       (s + L / (2 * p)) * ((L / 2 - l) ^ 2 / (2 * p) + 1.57) +
       (s + L / (2 * p)) * (p * s + L) * ((c + L / 2 - l) / (p ^ 2 * s) +
@@ -112,7 +118,7 @@ lemma core {s L l c p E : ℝ} (hs : 316227 ≤ s) (hL : 25.3 ≤ L) (hL2 : L ^ 
   have hs0 : 0 < s := by linarith
   have hL0 : 0 < L := by linarith
   have hp0 : 0 < p := by linarith
-  have hLs : L ≤ s / 2530 := by nlinarith
+  have hLs : L ≤ s / 2530 := log_le_sqrt_div hs hL2
   set M := c + L / 2 - l with hM
   have hM0 : 0 ≤ M := by linarith
   have hM1 : M ≤ L / 2 := by linarith
@@ -193,7 +199,7 @@ lemma core {s L l c p E : ℝ} (hs : 316227 ≤ s) (hL : 25.3 ≤ L) (hL2 : L ^ 
   -- the main terms
   have h4 : 4.786 / (s * L / p) ≤ 0.001 := by
     rw [div_le_iff₀ (by positivity)]
-    have : s * L / p ≥ 316227 * 25.3 / 3.15 := by
+    have : s * L / p ≥ 100000 * 23 / 3.15 := by
       rw [ge_iff_le, div_le_div_iff₀ (by norm_num) hp0]; nlinarith
     linarith
   have hmain : s * L / p / 2 + s * S1v + M * s / p + E + 0.001 + 1.212 * s +
@@ -201,9 +207,13 @@ lemma core {s L l c p E : ℝ} (hs : 316227 ≤ s) (hL : 25.3 ≤ L) (hL2 : L ^ 
     rw [hS1v, hM]
     have key : L / 2 + ((L / 2 - l) ^ 2 / 2 + 1.57 * p) + (c + L / 2 - l) +
         (1.2122 + 0.00007 * L) * p + 0.001 ≤ L ^ 2 / 8 := by
-      have hll : l ^ 2 ≤ l * L / 7 := by nlinarith
-      have hx : (l - 3.2) * (L - 25.3) ≥ 0 := mul_nonneg (by linarith) (by linarith)
-      nlinarith
+      have hll : l ^ 2 ≤ l * L / 7 := by
+        rw [pow_two, mul_div_assoc]
+        exact mul_le_mul_of_nonneg_left hlL (by linarith)
+      have hx : (l - 3.13) * (L - 23) ≥ 0 := mul_nonneg (by linarith) (by linarith)
+      have hpL : (0.00007 * L) * p ≤ (0.00007 * L) * 3.15 :=
+        mul_le_mul_of_nonneg_left hp2 (by positivity)
+      nlinarith only [hll, hx, hL, hl, hc2, hp2, hpL]
     have e : s * L / p / 2 + s * ((L / 2 - l) ^ 2 / (2 * p) + 1.57) + (c + L / 2 - l) * s / p + E +
         0.001 + 1.212 * s + (0.00007 * s * L + 0.0002 * s) =
         s / p * (L / 2 + ((L / 2 - l) ^ 2 / 2 + 1.57 * p) + (c + L / 2 - l) +
@@ -212,7 +222,7 @@ lemma core {s L l c p E : ℝ} (hs : 316227 ≤ s) (hL : 25.3 ≤ L) (hL2 : L ^ 
     rw [e]
     have e2 : s * L ^ 2 / (8 * p) = s / p * (L ^ 2 / 8) := by field_simp
     rw [e2]
-    have hsp : 100000 ≤ s / p := by rw [le_div_iff₀ hp0]; nlinarith
+    have hsp : 30000 ≤ s / p := by rw [le_div_iff₀ hp0]; nlinarith
     have : s / p * (L / 2 + ((L / 2 - l) ^ 2 / 2 + 1.57 * p) + (c + L / 2 - l) +
         (1.2122 + 0.00007 * L) * p) + s / p * 0.001 ≤ s / p * (L ^ 2 / 8) := by
       rw [← mul_add]; exact mul_le_mul_of_nonneg_left key (by positivity)
@@ -228,12 +238,12 @@ lemma rpow_three_halves {y : ℝ} (hy : 0 ≤ y) : y ^ (3 / 2 : ℝ) = y * y ^ (
   rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add' hy (by norm_num), Real.rpow_one]
 
 set_option maxHeartbeats 4000000 in
-/-- **`|ψ(x) - x| ≤ √x log² x/(8π)` for `x ≥ 10^11`**, under RH, CONDITIONAL ON `HSWN70`,
+/-- **`|ψ(x) - x| ≤ √x log² x/(8π)` for `x ≥ 10^10`**, under RH, CONDITIONAL ON `HSWN70`,
 `HSWHead14` and `Ordinates14` for the zeros. -/
 theorem psi_schoenfeld_large_slack (hRH : RiemannHypothesis)
     (hN : SchoenfeldPort.Dudek2014.SigmaH.HSWN70 gZ)
     (hH : HSWHead14 gZ) (h14 : SchoenfeldPort.ChirreHagen2025.SmoothT2.Ordinates14 gZ)
-    {x : ℝ} (hx : 10 ^ 11 ≤ x) :
+    {x : ℝ} (hx : 10 ^ 10 ≤ x) :
     |psiF x - x| ≤ √x * log x ^ 2 / (8 * π) - 1.2 * √x := by
   obtain ⟨hs1, hL, hL2, hl, hlL, hLs⟩ := large_facts hx
   have hx0 : 0 < x := by linarith
@@ -249,7 +259,7 @@ theorem psi_schoenfeld_large_slack (hRH : RiemannHypothesis)
   have hp2 : π ≤ 3.15 := Real.pi_lt_d2.le
   have hc1 : 1.8 ≤ c := SchoenfeldPort.ChirreHagen2025.Lemma26H.c_lower
   have hc2 : c ≤ 2 := SchoenfeldPort.ChirreHagen2025.Lemma26H.c_upper
-  have hLs' : L ≤ s / 2530 := by nlinarith
+  have hLs' : L ≤ s / 2530 := log_le_sqrt_div hs1 hL2
   set h := s * L / π with hhdef
   have hh0 : 0 < h := by positivity
   set T := 2 * π * s / L with hTdef
@@ -348,11 +358,11 @@ theorem psi_schoenfeld_large_slack (hRH : RiemannHypothesis)
         linarith
     linarith
 
-/-- **`|ψ(x) - x| ≤ √x log² x/(8π)` for `x ≥ 10^11`**, under RH, CONDITIONAL ON `HSWN70`,
+/-- **`|ψ(x) - x| ≤ √x log² x/(8π)` for `x ≥ 10^10`**, under RH, CONDITIONAL ON `HSWN70`,
 `HSWHead14` and `Ordinates14` for the zeros. -/
 theorem psi_schoenfeld_large (hRH : RiemannHypothesis) (hN : SchoenfeldPort.Dudek2014.SigmaH.HSWN70 gZ)
     (hH : HSWHead14 gZ) (h14 : SchoenfeldPort.ChirreHagen2025.SmoothT2.Ordinates14 gZ)
-    {x : ℝ} (hx : 10 ^ 11 ≤ x) :
+    {x : ℝ} (hx : 10 ^ 10 ≤ x) :
     |psiF x - x| ≤ √x * log x ^ 2 / (8 * π) := by
   have := psi_schoenfeld_large_slack hRH hN hH h14 hx
   have : 0 ≤ √x := Real.sqrt_nonneg x

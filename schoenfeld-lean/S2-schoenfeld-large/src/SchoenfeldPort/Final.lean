@@ -7,7 +7,7 @@ import Main
 import SchoenfeldPort.PNTPort.ExplicitPsi1.ThetaSchoenfeldLarge
 
 /-!
-# Schoenfeld-shape bounds for `ψ` and `θ` for `x ≥ 10^11`, RH discharged
+# Schoenfeld-shape bounds for `ψ` from `10^10` and `θ` from `10^11`, RH discharged
 
 `riemannHypothesis` (module `Main` of the riemann-hypothesis-community repository) supplies the
 `RiemannHypothesis` input of goldbach-lean's `psi_schoenfeld_large` and `theta_schoenfeld_large`.
@@ -24,9 +24,9 @@ open SchoenfeldPort.Dudek2014.SigmaH (HSWN70)
 open SchoenfeldPort.PNTPort.ExplicitPsi1.FirstDiff (HSWHead14)
 open SchoenfeldPort.ChirreHagen2025.SmoothT2 (Ordinates14)
 
-/-- **`|ψ(x) - x| ≤ √x log² x / (8π)` for `x ≥ 10^11`**, given the three zero-count statements. -/
+/-- **`|ψ(x) - x| ≤ √x log² x / (8π)` for `x ≥ 10^10`**, given the three zero-count statements. -/
 theorem schoenfeld_psi_large (hZ : HSWN70 gZ ∧ HSWHead14 gZ ∧ Ordinates14 gZ) :
-    ∀ x ≥ (10 : ℝ) ^ 11, |ψ x - x| ≤ √x * log x ^ 2 / (8 * π) := by
+    ∀ x ≥ (10 : ℝ) ^ 10, |ψ x - x| ≤ √x * log x ^ 2 / (8 * π) := by
   intro x hx
   have h := PNTPort.ExplicitPsi1.Trivial.psi_schoenfeld_large riemannHypothesis hZ.1 hZ.2.1 hZ.2.2 hx
   rwa [PNTPort.ExplicitPsi1.Trivial.psiF_eq_psi] at h
