@@ -38,7 +38,8 @@ lemma psi_le_real {y : ℝ} (hy : 1 ≤ y) : ψ y ≤ 1.1062 * y + 2 * log y ^ 2
 
 /-- **`ψ(x) - θ(x) ≤ 1.2 √x` for `x ≥ 10^11`**, no cited input. -/
 theorem psi_sub_theta_large {x : ℝ} (hx : 10 ^ 11 ≤ x) : ψ x - θ x ≤ 1.2 * √x := by
-  obtain ⟨hs1, hL, hL2, -, -, hLs⟩ := large_facts hx
+  have hx10 : (10 : ℝ) ^ 10 ≤ x := (by norm_num : (10 : ℝ) ^ 10 ≤ 10 ^ 11).trans hx
+  obtain ⟨hs1, hL, hL2, -, -, hLs⟩ := large_facts hx10
   have hx0 : 0 < x := by linarith
   set s := √x with hsdef
   set L := log x
@@ -87,7 +88,8 @@ theorem theta_schoenfeld_large (hRH : RiemannHypothesis) (hN : SchoenfeldPort.Du
     (hH : HSWHead14 gZ) (h14 : SchoenfeldPort.ChirreHagen2025.SmoothT2.Ordinates14 gZ)
     {x : ℝ} (hx : 10 ^ 11 ≤ x) :
     |θ x - x| ≤ √x * log x ^ 2 / (8 * π) := by
-  have h1 := psi_schoenfeld_large_slack hRH hN hH h14 hx
+  have hx10 : (10 : ℝ) ^ 10 ≤ x := (by norm_num : (10 : ℝ) ^ 10 ≤ 10 ^ 11).trans hx
+  have h1 := psi_schoenfeld_large_slack hRH hN hH h14 hx10
   rw [psiF_eq_psi] at h1
   have h2 := psi_sub_theta_large hx
   have h3 := theta_le_psi x

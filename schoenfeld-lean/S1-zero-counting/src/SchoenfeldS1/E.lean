@@ -26,12 +26,12 @@ namespace SchoenfeldS1
 open Real Chebyshev
 open SchoenfeldPort.ChirreHagen2025.Lemma26H (Mt Rt)
 
-/-- **`|ψ(x) - x| ≤ √x log² x / (8π)` for `x ≥ 10^11`**, given the three `N(T)` statements. -/
+/-- **`|ψ(x) - x| ≤ √x log² x / (8π)` for `x ≥ 10^10`**, given the three `N(T)` statements. -/
 theorem schoenfeld_psi_large_of_NT
     (hU : ∀ T : ℝ, 14 ≤ T → (NT T : ℝ) ≤ Mt T + Rt T)
     (hL : ∀ T : ℝ, 70 ≤ T → Mt T - Rt T ≤ NT T)
     (h14 : NT 14 = 0) :
-    ∀ x ≥ (10 : ℝ) ^ 11, |ψ x - x| ≤ √x * log x ^ 2 / (8 * π) :=
+    ∀ x ≥ (10 : ℝ) ^ 10, |ψ x - x| ≤ √x * log x ^ 2 / (8 * π) :=
   SchoenfeldPort.schoenfeld_psi_large
     ⟨HSWN70_of_NT (fun T hT => hU T (by linarith)) hL, HSWHead14_of_NT hU, Ordinates14_of_NT h14⟩
 
